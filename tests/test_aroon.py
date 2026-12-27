@@ -68,3 +68,12 @@ class TestAroon(unittest.TestCase):
             aroon.aroon_down(self.data, period)
         expected = "Error: data_len < period"
         self.assertEqual(str(cm.exception), expected)
+
+    def test_missing_price_only_invalidates_overlapping_windows(self):
+        prices = np.array([10, 11, 12, np.nan, 13, 14, 15, 14])
+        np.testing.assert_allclose(
+            aroon.aroon_up(prices, 2), [np.nan, np.nan, 100, np.nan, np.nan, np.nan, 100, 50]
+        )
+        np.testing.assert_allclose(
+            aroon.aroon_down(prices, 2), [np.nan, np.nan, 0, np.nan, np.nan, np.nan, 0, 100]
+        )
