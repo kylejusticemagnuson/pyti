@@ -115,3 +115,12 @@ class TestStochRSI(unittest.TestCase):
             stochrsi.stochrsi(self.data, period)
         expected = "Error: data_len < period"
         self.assertEqual(str(cm.exception), expected)
+
+    def test_flat_rsi_window_is_missing_without_division_warning(self):
+        with np.errstate(divide="raise", invalid="raise"):
+            result = stochrsi.stochrsi([10.0] * 8, 3)
+        self.assertTrue(np.isnan(result).all())
+
+    def test_insufficient_stochrsi_history_remains_missing(self):
+        result = stochrsi.stochrsi([10.0, 11.0, 12.0], 3)
+        self.assertTrue(np.isnan(result).all())
