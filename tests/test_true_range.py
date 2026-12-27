@@ -65,3 +65,11 @@ class TestTrueRange(unittest.TestCase):
         expected = ("Error: mismatched data lengths, check to ensure that "
                     "all input data is the same length and valid")
         self.assertEqual(str(cm.exception), expected)
+
+    def test_true_range_unsigned_gap_does_not_wrap(self):
+        close = np.array([100, 90, 103], dtype=np.uint16)
+        high = np.array([102, 93, 105], dtype=np.uint16)
+        low = np.array([98, 88, 101], dtype=np.uint16)
+        with np.errstate(over="raise"):
+            result = true_range.true_range(close, high, low)
+        np.testing.assert_array_equal(result, [4, 12, 15])
