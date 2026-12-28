@@ -10,5 +10,8 @@ def typical_price(close_data, high_data, low_data):
     TPt = (HIGHt + LOWt + CLOSEt) / 3
     """
     catch_errors.check_for_input_len_diff(close_data, high_data, low_data)
-    tp = [(high_data[idx] + low_data[idx] + close_data[idx]) / 3 for idx in range(0, len(close_data))]
-    return np.array(tp)
+    # Convert before adding to avoid overflow in fixed-width integer inputs.
+    close = np.asarray(close_data, dtype=float)
+    high = np.asarray(high_data, dtype=float)
+    low = np.asarray(low_data, dtype=float)
+    return (high + low + close) / 3
