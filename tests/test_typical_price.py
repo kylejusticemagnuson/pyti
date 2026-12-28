@@ -64,3 +64,13 @@ class TestTypicalPrice(unittest.TestCase):
             typical_price.typical_price(self.close_data, self.high_data, self.low_data)
         expected = ("Error: mismatched data lengths, check to ensure that all input data is the same length and valid")
         self.assertEqual(str(cm.exception), expected)
+
+    def test_integer_inputs_do_not_wrap_before_averaging(self):
+        for dtype, values in (
+            (np.uint8, (245, 250, 240)),
+            (np.int8, (120, 125, 115)),
+        ):
+            with self.subTest(dtype=dtype), np.errstate(over="ignore"):
+                close, high, low = (np.array([value], dtype=dtype) for value in values)
+                result = typical_price.typical_price(close, high, low)
+                np.testing.assert_array_equal(result, [float(values[0])])
