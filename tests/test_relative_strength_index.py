@@ -158,3 +158,18 @@ class TestRelativeStrengthIndex(unittest.TestCase):
             relative_strength_index.relative_strength_index(self.data, period)
         expected = "Error: data_len < period"
         self.assertEqual(str(cm.exception), expected)
+
+    def test_integer_arrays_do_not_wrap_price_changes(self):
+        cases = [
+            (np.uint8, [200, 190, 195], 100 / 3),
+            (np.int8, [120, -120, -110], 100 / 25),
+            (np.uint64, [2**63 + 10, 2**63, 2**63 + 5], 100 / 3),
+        ]
+        for dtype, prices, expected in cases:
+            with self.subTest(dtype=dtype):
+                rsi = relative_strength_index.relative_strength_index(
+                    np.array(prices, dtype=dtype), 2
+                )
+                np.testing.assert_allclose(
+                    rsi, [np.nan, np.nan, expected], equal_nan=True
+                )
