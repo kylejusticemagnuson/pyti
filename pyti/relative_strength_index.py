@@ -13,6 +13,10 @@ def relative_strength_index(data, period):
     catch_errors.check_for_period_error(data, period)
 
     period = int(period)
+    values = np.asarray(data)
+    if np.issubdtype(values.dtype, np.integer):
+        # Python integers preserve both the sign and precision of price changes.
+        data = values.tolist()
     changes = [data[idx] - data[idx-1] for idx in range(1, len(data))]
 
     gains = [max(change, 0) for change in changes]
